@@ -35,6 +35,7 @@
   const btnUndo = document.getElementById("btn-undo");
   const btnHint = document.getElementById("btn-hint");
   const btnReset = document.getElementById("btn-reset");
+  const btnMusic = document.getElementById("btn-music");
   const btnSound = document.getElementById("btn-sound");
   const btnReplay = document.getElementById("btn-replay");
   const btnNext = document.getElementById("btn-next");
@@ -77,12 +78,14 @@
     selectObelisk(index);
     if (!ob.active) {
       ob.active = true;
+      window.GlyphAudio.unlock();
+      window.GlyphAudio.obeliskActivate();
     } else {
       ob.polarity = -ob.polarity;
+      window.GlyphAudio.unlock();
+      window.GlyphAudio.fieldChange(ob.polarity);
     }
     ob.pulse = 1;
-    window.GlyphAudio.unlock();
-    window.GlyphAudio.bond();
 
     const box = window.GlyphEnvironment._obeliskHitBoxes[index];
     if (box) {
@@ -156,9 +159,13 @@
     timeRemaining = levelMaxTime;
     unstableTiles.clear();
     engine.loadLevel(index);
+    if (window.GlyphAudio && window.GlyphAudio.setLevel) {
+      window.GlyphAudio.setLevel(index);
+    }
     // Level 2 introduces an immediate pre-cracked unstable floor section
     if (index === 1) {
       markTileUnstable(0, 1);
+      window.GlyphAudio.windGust(1.0);
     }
     updateHUD();
   }
@@ -307,9 +314,15 @@
     window.GlyphAudio.rotate();
   });
 
+  btnMusic.addEventListener("click", () => {
+    const on = window.GlyphAudio.toggleMusic();
+    btnMusic.textContent = on ? "♫ Music" : "♪ Muted";
+    btnMusic.classList.toggle("muted", !on);
+  });
+
   btnSound.addEventListener("click", () => {
     const on = window.GlyphAudio.toggle();
-    btnSound.textContent = on ? "🔊 Sound" : "🔇 Muted";
+    btnSound.textContent = on ? "🔊 SFX" : "🔇 Muted";
     btnSound.classList.toggle("muted", !on);
   });
 
@@ -342,6 +355,7 @@
     else if (key === "z") btnUndo.click();
     else if (key === "h") btnHint.click();
     else if (key === "r") btnReset.click();
+    else if (key === "b") btnMusic.click();
     else if (key === "m") btnSound.click();
   });
 
@@ -374,7 +388,7 @@
           ut.timer = 0;
           ut.crumbled = true;
           lives = Math.max(0, lives - 1);
-          window.GlyphAudio.clash();
+          window.GlyphAudio.floorCrack();
           const pt = renderer.getTileCenter(ut.row, ut.col);
           particles.burst(pt.x, pt.y, "#ff5277", 18, 140);
           updateHUD();
