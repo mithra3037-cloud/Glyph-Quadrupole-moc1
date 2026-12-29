@@ -51,6 +51,7 @@
       <div class="controls">
         <button id="btn-undo" class="icon-btn" title="Undo (Z)" aria-label="Undo">↶ Undo</button>
         <button id="btn-hint" class="icon-btn" title="Hint (H)" aria-label="Hint">✦ Hint</button>
+        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause">⏸ Pause</button>
         <button id="btn-reset" class="icon-btn" title="Reset Level (R)" aria-label="Reset">↻ Reset</button>
         <button id="btn-music" class="icon-btn" title="Toggle Music (B)" aria-label="Toggle Music">♫ Music</button>
         <button id="btn-sound" class="icon-btn" title="Toggle Sound Effects (M)" aria-label="Toggle Sound">🔊 SFX</button>
@@ -121,6 +122,20 @@
         </div>
       </div>
 
+      <!-- Pause Overlay -->
+      <div id="pause-overlay" class="overlay">
+        <div class="overlay-card menu-card">
+          <div class="overlay-emblem">⏸</div>
+          <h2>Paused</h2>
+          <p id="pause-level-info" class="menu-tagline">Level 1 · Peaceful Courtyard</p>
+          <div class="menu-actions">
+            <button id="btn-resume" class="primary-btn menu-btn">Resume</button>
+            <button id="btn-pause-restart" class="secondary-btn menu-btn">Restart Level</button>
+            <button id="btn-pause-menu" class="secondary-btn menu-btn">Main Menu</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Victory Overlay -->
       <div id="win-overlay" class="overlay">
         <div class="overlay-card">
@@ -128,8 +143,9 @@
           <h2 id="win-title">Equilibrium Reached</h2>
           <p id="win-summary">Completed in 0 moves.</p>
           <div class="overlay-actions">
-            <button id="btn-replay" class="secondary-btn">Replay</button>
-            <button id="btn-next" class="primary-btn">Next Level</button>
+            <button id="btn-win-menu" class="secondary-btn">Main Menu</button>
+            <button id="btn-replay" class="secondary-btn">Restart</button>
+            <button id="btn-next" class="primary-btn">Continue</button>
           </div>
         </div>
       </div>
@@ -141,7 +157,8 @@
           <h2 id="gameover-title">Chamber Collapsed</h2>
           <p id="gameover-reason">The timer expired before equilibrium was reached.</p>
           <div class="overlay-actions">
-            <button id="btn-retry-gameover" class="primary-btn">Retry Level</button>
+            <button id="btn-gameover-menu" class="secondary-btn">Main Menu</button>
+            <button id="btn-retry-gameover" class="primary-btn">Restart Level</button>
           </div>
         </div>
       </div>

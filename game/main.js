@@ -19,11 +19,19 @@
   const startOverlay = document.getElementById("start-overlay");
   const introOverlay = document.getElementById("intro-overlay");
   const instructionsOverlay = document.getElementById("instructions-overlay");
+  const pauseOverlay = document.getElementById("pause-overlay");
+  const pauseLevelInfo = document.getElementById("pause-level-info");
   const btnBeginLevel = document.getElementById("btn-begin-level");
   const winOverlay = document.getElementById("win-overlay");
   const gameoverOverlay = document.getElementById("gameover-overlay");
   const gameoverReason = document.getElementById("gameover-reason");
   const btnRetryGameover = document.getElementById("btn-retry-gameover");
+  const btnGameoverMenu = document.getElementById("btn-gameover-menu");
+  const btnWinMenu = document.getElementById("btn-win-menu");
+  const btnPause = document.getElementById("btn-pause");
+  const btnResume = document.getElementById("btn-resume");
+  const btnPauseRestart = document.getElementById("btn-pause-restart");
+  const btnPauseMenu = document.getElementById("btn-pause-menu");
   const winStars = document.getElementById("win-stars");
   const winTitle = document.getElementById("win-title");
   const winSummary = document.getElementById("win-summary");
@@ -46,6 +54,7 @@
 
   let hovered = null;
   let started = false;
+  let isPaused = false;
   let levelMaxTime = 180;
   let timeRemaining = 180;
   let lives = 3;
@@ -145,10 +154,52 @@
     window.GlyphAudio.locked();
   }
 
+  function hideAllOverlays() {
+    startOverlay.classList.remove("visible");
+    introOverlay.classList.remove("visible");
+    instructionsOverlay.classList.remove("visible");
+    pauseOverlay.classList.remove("visible");
+    winOverlay.classList.remove("visible");
+    gameoverOverlay.classList.remove("visible");
+  }
+
+  function resetObelisks() {
+    const defaultPolarities = [1, -1, -1, 1];
+    obeliskControls.forEach((o, i) => {
+      o.active = false;
+      o.polarity = defaultPolarities[i];
+      o.selected = i === 0;
+      o.pulse = 0;
+    });
+    selectedObelisk = 0;
+  }
+
+  function goToMainMenu() {
+    started = false;
+    isPaused = false;
+    loadLevel(0);
+    hideAllOverlays();
+    startOverlay.classList.add("visible");
+  }
+
+  function togglePause() {
+    if (!started || isGameOver || engine.getState().won) return;
+    isPaused = !isPaused;
+    if (isPaused) {
+      const s = engine.getState();
+      pauseLevelInfo.textContent = `Level ${s.levelIndex + 1} · ${s.level.name}`;
+      pauseOverlay.classList.add("visible");
+    } else {
+      pauseOverlay.classList.remove("visible");
+    }
+  }
+
   function loadLevel(index) {
     winOverlay.classList.remove("visible");
     gameoverOverlay.classList.remove("visible");
+    pauseOverlay.classList.remove("visible");
     isGameOver = false;
+    isPaused = false;
     if (index === 1) {
       levelMaxTime = 120;
       lives = 2;
@@ -157,6 +208,7 @@
       lives = 3;
     }
     timeRemaining = levelMaxTime;
+    resetObelisks();
     unstableTiles.clear();
     engine.loadLevel(index);
     if (window.GlyphAudio && window.GlyphAudio.setLevel) {
@@ -334,6 +386,30 @@
     loadLevel(engine.getState().levelIndex + 1);
   });
 
+  btnPause.addEventListener("click", () => {
+    togglePause();
+  });
+
+  btnResume.addEventListener("click", () => {
+    if (isPaused) togglePause();
+  });
+
+  btnPauseRestart.addEventListener("click", () => {
+    loadLevel(engine.getState().levelIndex);
+  });
+
+  btnPauseMenu.addEventListener("click", () => {
+    goToMainMenu();
+  });
+
+  btnWinMenu.addEventListener("click", () => {
+    goToMainMenu();
+  });
+
+  btnGameoverMenu.addEventListener("click", () => {
+    goToMainMenu();
+  });
+
   btnRetryGameover.addEventListener("click", () => {
     loadLevel(engine.getState().levelIndex);
   });
@@ -347,6 +423,8 @@
       return;
     }
     const key = e.key.toLowerCase();
+    if (key === "p" || e.key === "Escape") { e.preventDefault(); togglePause(); return; }
+    if (isPaused || isGameOver) return;
     if (e.key === "ArrowUp") { e.preventDefault(); selectObelisk(0); }
     else if (e.key === "ArrowRight") { e.preventDefault(); selectObelisk(1); }
     else if (e.key === "ArrowLeft") { e.preventDefault(); selectObelisk(2); }
@@ -369,7 +447,7 @@
 
     engine.tickAnimations(dt);
     particles.update(dt);
-    if (started && !engine.getState().won && !isGameOver) {
+    if (started && !engine.getState().won && !isGameOver && !isPaused) {
       timeRemaining = Math.max(0, timeRemaining - dt);
       timerValue.textContent = formatTime(timeRemaining);
       if (timeRemaining <= 0) {
@@ -380,7 +458,7 @@
       if (ob.pulse > 0) ob.pulse = Math.max(0, ob.pulse - dt * 3);
     }
     // Tick unstable sandstone floor tiles (crumble at exactly 2.0s)
-    if (started && !engine.getState().won) {
+    if (started && !engine.getState().won && !isGameOver && !isPaused) {
       for (const [key, ut] of unstableTiles.entries()) {
         if (ut.crumbled) continue;
         ut.timer -= dt;
