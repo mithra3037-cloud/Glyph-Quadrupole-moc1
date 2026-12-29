@@ -120,11 +120,14 @@
   function showWinOverlay() {
     const s = engine.getState();
     const stars = engine.getStars();
+    const timeUsed = formatTime(180 - timeRemaining);
     winStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
-    winTitle.textContent = s.levelIndex + 1 < window.GlyphLevels.getPresetCount()
-      ? "Equilibrium Reached"
-      : "Chamber Harmonized";
-    winSummary.textContent = `Completed Level ${s.levelIndex + 1} in ${s.moves} moves (Par: ${s.level.par}).`;
+    winTitle.textContent = s.levelIndex === 0
+      ? "Level 1 Complete!"
+      : (s.levelIndex + 1 < window.GlyphLevels.getPresetCount() ? "Equilibrium Reached" : "Chamber Harmonized");
+    winSummary.textContent =
+      `The ion arrived at the destination! Time: ${timeUsed} · Lives Left: ${lives} · Moves: ${s.moves} (Par: ${s.level.par}).`;
+    btnNext.textContent = s.levelIndex === 0 ? "Continue" : "Next Level";
     winOverlay.classList.add("visible");
   }
 
@@ -149,6 +152,15 @@
 
   function celebrateWin() {
     const s = engine.getState();
+    // Awaken and pulse all four obelisks simultaneously
+    for (let i = 0; i < obeliskControls.length; i++) {
+      obeliskControls[i].active = true;
+      obeliskControls[i].pulse = 1.4;
+      const box = window.GlyphEnvironment && window.GlyphEnvironment._obeliskHitBoxes[i];
+      if (box) {
+        particles.burst(box.cx, box.cy, obeliskControls[i].color, 18, 165);
+      }
+    }
     for (let r = 0; r < s.level.size; r++) {
       for (let c = 0; c < s.level.size; c++) {
         const pt = renderer.getTileCenter(r, c);
@@ -156,6 +168,7 @@
         particles.burst(pt.x, pt.y, color, 8, 150);
       }
     }
+    updateHUD();
     window.GlyphAudio.win();
     setTimeout(showWinOverlay, 520);
   }
