@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glyph Quadrupole</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">❖</span>
+        <div class="brand-text">
+          <h1>Glyph Quadrupole</h1>
+          <span id="level-label" class="subtitle">Level 1 · Resonance</span>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat-pill">
+          <span class="stat-label">Bonds</span>
+          <span id="bonds-value" class="stat-value">0 / 0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Moves</span>
+          <span id="moves-value" class="stat-value">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Par</span>
+          <span id="par-value" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button id="btn-undo" class="icon-btn" title="Undo (Z)" aria-label="Undo">↶ Undo</button>
+        <button id="btn-hint" class="icon-btn" title="Hint (H)" aria-label="Hint">✦ Hint</button>
+        <button id="btn-reset" class="icon-btn" title="Reset Level (R)" aria-label="Reset">↻ Reset</button>
+        <button id="btn-sound" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊 Sound</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <canvas id="game-canvas" aria-label="Glyph Quadrupole puzzle board"></canvas>
+
+      <div id="legend" class="legend">
+        <span class="legend-item"><i class="dot pos"></i> + Positive Pole</span>
+        <span class="legend-item"><i class="dot neg"></i> − Negative Pole</span>
+        <span class="legend-item"><i class="line bond"></i> Opposite poles bond</span>
+        <span class="legend-item"><i class="line clash"></i> Same poles repel</span>
+      </div>
+
+      <!-- Start Overlay -->
+      <div id="start-overlay" class="overlay visible">
+        <div class="overlay-card">
+          <div class="overlay-emblem">❖</div>
+          <h2>Glyph Quadrupole</h2>
+          <p>
+            Rotate each crystalline glyph until every touching pole pairs
+            <strong class="pos-text">(+)</strong> with
+            <strong class="neg-text">(−)</strong> to achieve harmonic equilibrium.
+          </p>
+          <p class="hint-line">Left-click: rotate clockwise · Right-click: counter-clockwise · Locked glyphs have a bronze frame.</p>
+          <div class="overlay-actions">
+            <button id="btn-start" class="primary-btn">Enter the Chamber</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Victory Overlay -->
+      <div id="win-overlay" class="overlay">
+        <div class="overlay-card">
+          <div id="win-stars" class="stars">★★★</div>
+          <h2 id="win-title">Equilibrium Reached</h2>
+          <p id="win-summary">Completed in 0 moves.</p>
+          <div class="overlay-actions">
+            <button id="btn-replay" class="secondary-btn">Replay</button>
+            <button id="btn-next" class="primary-btn">Next Level</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Audio -->
+  <script src="audio/sound.js"></script>
+  <!-- Game Logic -->
+  <script src="game/levels.js"></script>
+  <script src="game/engine.js"></script>
+  <!-- Graphics -->
+  <script src="graphics/particles.js"></script>
+  <script src="graphics/glyphs.js"></script>
+  <script src="graphics/renderer.js"></script>
+  <!-- Entry -->
+  <script src="game/main.js"></script>
+</body>
+</html>
