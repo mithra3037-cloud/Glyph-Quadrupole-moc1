@@ -130,7 +130,12 @@ window.GlyphRenderer = (function () {
     function render(state, hovered, time) {
       ctx.clearRect(0, 0, width, height);
 
-      // Ambient motes
+      // Ancient sandstone monolith courtyard backdrop
+      if (window.GlyphEnvironment) {
+        window.GlyphEnvironment.drawBackdrop(ctx, width, height, time);
+      }
+
+      // Ambient golden dust motes drifting across sunbeams
       particles.drawMotes(ctx, width, height);
 
       const level = state.level;
@@ -138,23 +143,10 @@ window.GlyphRenderer = (function () {
 
       computeBoardLayout(level.size);
 
-      // Subtle chamber frame behind board
-      ctx.save();
-      const pad = 14;
-      ctx.fillStyle = "rgba(8, 13, 24, 0.55)";
-      ctx.strokeStyle = "rgba(124, 156, 255, 0.2)";
-      ctx.lineWidth = 1.5;
-      ctx.beginPath();
-      ctx.roundRect(
-        boardRect.x - pad,
-        boardRect.y - pad,
-        boardRect.size + pad * 2,
-        boardRect.size + pad * 2,
-        20
-      );
-      ctx.fill();
-      ctx.stroke();
-      ctx.restore();
+      // Carved sandstone courtyard plinth & corner braziers behind board
+      if (window.GlyphEnvironment) {
+        window.GlyphEnvironment.drawCourtyardFrame(ctx, boardRect, time);
+      }
 
       // Draw harmonic beams behind tiles for clean layering
       drawEdges(state.edges, time);

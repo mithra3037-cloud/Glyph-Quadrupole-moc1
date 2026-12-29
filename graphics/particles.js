@@ -13,11 +13,11 @@ window.GlyphParticles = (function () {
         motes.push({
           x: Math.random(),
           y: Math.random(),
-          vx: (Math.random() - 0.5) * 0.012,
-          vy: -0.004 - Math.random() * 0.01,
-          r: 1 + Math.random() * 2,
-          alpha: 0.15 + Math.random() * 0.35,
-          hue: Math.random() < 0.5 ? 190 : 38
+          vx: -0.012 - Math.random() * 0.014,
+          vy: -0.003 + Math.random() * 0.008,
+          r: 1 + Math.random() * 2.2,
+          alpha: 0.18 + Math.random() * 0.38,
+          hue: Math.random() < 0.7 ? 38 : 26
         });
       }
     }

@@ -74,44 +74,44 @@ window.GlyphArt = (function () {
     const scale = 1 + tile.pulse * 0.045;
     ctx.scale(scale, scale);
 
-    // Tile base slate
+    // Tile base: carved sandstone monolith slab
     roundedRect(ctx, -half + pad, -half + pad, inner, inner, corner);
     const grad = ctx.createLinearGradient(-half, -half, half, half);
     if (tile.locked) {
-      grad.addColorStop(0, "rgba(38, 29, 22, 0.94)");
-      grad.addColorStop(1, "rgba(18, 16, 22, 0.94)");
+      grad.addColorStop(0, "rgba(74, 46, 26, 0.96)");
+      grad.addColorStop(1, "rgba(38, 22, 12, 0.96)");
     } else if (isHovered) {
-      grad.addColorStop(0, "rgba(28, 44, 78, 0.96)");
-      grad.addColorStop(1, "rgba(14, 24, 46, 0.96)");
+      grad.addColorStop(0, "rgba(116, 70, 34, 0.97)");
+      grad.addColorStop(1, "rgba(58, 32, 16, 0.97)");
     } else {
-      grad.addColorStop(0, "rgba(19, 30, 54, 0.92)");
-      grad.addColorStop(1, "rgba(10, 17, 32, 0.92)");
+      grad.addColorStop(0, "rgba(92, 54, 27, 0.94)");
+      grad.addColorStop(1, "rgba(44, 24, 12, 0.94)");
     }
     ctx.fillStyle = grad;
     ctx.fill();
 
     // Border glow
     if (isHint) {
-      const glow = 0.55 + Math.sin(time * 7) * 0.4;
-      ctx.strokeStyle = `rgba(124, 255, 194, ${glow})`;
+      const glow = 0.6 + Math.sin(time * 7) * 0.35;
+      ctx.strokeStyle = `rgba(170, 255, 198, ${glow})`;
       ctx.lineWidth = 3;
       ctx.shadowColor = "#7cffc2";
       ctx.shadowBlur = 18;
     } else if (won) {
-      ctx.strokeStyle = "rgba(56, 232, 255, 0.65)";
-      ctx.lineWidth = 2;
-      ctx.shadowColor = NEG_COLOR;
-      ctx.shadowBlur = 14;
+      ctx.strokeStyle = "rgba(255, 220, 128, 0.85)";
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = POS_COLOR;
+      ctx.shadowBlur = 16;
     } else if (tile.locked) {
-      ctx.strokeStyle = LOCK_FRAME;
-      ctx.lineWidth = 2.2;
-      ctx.shadowColor = "rgba(196,138,71,0.45)";
+      ctx.strokeStyle = "#e0a458";
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = "rgba(224,164,88,0.45)";
       ctx.shadowBlur = 8;
     } else if (isHovered) {
-      ctx.strokeStyle = "rgba(124, 156, 255, 0.85)";
+      ctx.strokeStyle = "rgba(255, 214, 130, 0.9)";
       ctx.lineWidth = 2.2;
     } else {
-      ctx.strokeStyle = "rgba(120, 160, 220, 0.22)";
+      ctx.strokeStyle = "rgba(224, 164, 96, 0.34)";
       ctx.lineWidth = 1.4;
     }
     ctx.stroke();

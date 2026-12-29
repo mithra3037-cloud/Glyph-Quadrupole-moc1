@@ -1,14 +1,14 @@
 :root {
-  --bg-deep: #070b14;
-  --bg-panel: rgba(13, 21, 38, 0.88);
-  --border-subtle: rgba(120, 160, 220, 0.18);
-  --text-main: #e8f0ff;
-  --text-muted: #8ea3c7;
+  --bg-deep: #24120b;
+  --bg-panel: rgba(54, 28, 15, 0.90);
+  --border-subtle: rgba(235, 174, 92, 0.28);
+  --text-main: #fff1d6;
+  --text-muted: #d6b286;
   --pos: #ffb84d;
   --neg: #38e8ff;
-  --clash: #ff4d79;
-  --accent: #7c9cff;
-  --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  --clash: #ff5277;
+  --accent: #f0a848;
+  --shadow: 0 20px 60px rgba(24, 10, 4, 0.62);
 }
 
 * {
@@ -23,9 +23,8 @@ html, body {
   overflow: hidden;
   font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
   background:
-    radial-gradient(circle at 20% 15%, rgba(56, 232, 255, 0.08), transparent 42%),
-    radial-gradient(circle at 80% 85%, rgba(255, 184, 77, 0.08), transparent 44%),
-    linear-gradient(160deg, #060911 0%, #0b1222 50%, #070b14 100%);
+    radial-gradient(circle at 68% 35%, rgba(255, 198, 108, 0.22), transparent 48%),
+    linear-gradient(180deg, #2f1712 0%, #6e3018 45%, #a65e29 80%, #4a2511 100%);
   color: var(--text-main);
   user-select: none;
   -webkit-user-select: none;
@@ -44,7 +43,7 @@ html, body {
   justify-content: space-between;
   gap: 12px;
   padding: 12px 20px;
-  background: rgba(8, 13, 24, 0.72);
+  background: rgba(38, 19, 10, 0.72);
   border-bottom: 1px solid var(--border-subtle);
   backdrop-filter: blur(10px);
   z-index: 10;
@@ -300,14 +299,14 @@ html, body {
 }
 
 .primary-btn {
-  background: linear-gradient(135deg, #38e8ff, #6b8cff);
-  color: #050a14;
-  box-shadow: 0 6px 24px rgba(56, 232, 255, 0.35);
+  background: linear-gradient(135deg, #ffd175, #d97a2b);
+  color: #261208;
+  box-shadow: 0 6px 24px rgba(240, 152, 62, 0.42);
 }
 
 .primary-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 30px rgba(56, 232, 255, 0.5);
+  box-shadow: 0 10px 30px rgba(255, 184, 77, 0.58);
 }
 
 .secondary-btn {
