@@ -5,17 +5,28 @@
 (function () {
   const canvas = document.getElementById("game-canvas");
   const levelLabel = document.getElementById("level-label");
+  const timerValue = document.getElementById("timer-value");
+  const livesValue = document.getElementById("lives-value");
   const bondsValue = document.getElementById("bonds-value");
+  const ionBar = document.getElementById("ion-bar");
   const movesValue = document.getElementById("moves-value");
-  const parValue = document.getElementById("par-value");
+
+  const obSol = document.getElementById("ob-sol");
+  const obAeth = document.getElementById("ob-aeth");
+  const obTerr = document.getElementById("ob-terr");
+  const obPyre = document.getElementById("ob-pyre");
 
   const startOverlay = document.getElementById("start-overlay");
+  const instructionsOverlay = document.getElementById("instructions-overlay");
   const winOverlay = document.getElementById("win-overlay");
   const winStars = document.getElementById("win-stars");
   const winTitle = document.getElementById("win-title");
   const winSummary = document.getElementById("win-summary");
 
   const btnStart = document.getElementById("btn-start");
+  const btnInstructions = document.getElementById("btn-instructions");
+  const btnCloseInstructions = document.getElementById("btn-close-instructions");
+  const btnExit = document.getElementById("btn-exit");
   const btnUndo = document.getElementById("btn-undo");
   const btnHint = document.getElementById("btn-hint");
   const btnReset = document.getElementById("btn-reset");
@@ -29,14 +40,33 @@
 
   let hovered = null;
   let started = false;
+  let elapsedSeconds = 0;
+  let lives = 3;
   let lastTime = performance.now();
+
+  function formatTime(sec) {
+    const total = Math.max(0, Math.floor(sec));
+    const m = String(Math.floor(total / 60)).padStart(2, "0");
+    const s = String(total % 60).padStart(2, "0");
+    return `${m}:${s}`;
+  }
 
   function updateHUD() {
     const s = engine.getState();
+    const pct = s.totalEdges > 0 ? Math.round((s.bondCount / s.totalEdges) * 100) : 0;
+
     levelLabel.textContent = `Level ${s.levelIndex + 1} · ${s.level.name}`;
-    bondsValue.textContent = `${s.bondCount} / ${s.totalEdges}`;
+    timerValue.textContent = formatTime(elapsedSeconds);
+    livesValue.textContent = "♦ ".repeat(lives).trim() || "—";
+    bondsValue.textContent = `${pct}%`;
+    ionBar.style.width = `${pct}%`;
     movesValue.textContent = `${s.moves}`;
-    parValue.textContent = `${s.level.par}`;
+
+    obSol.className = `ob-dot sol${pct >= 25 ? " active" : ""}`;
+    obAeth.className = `ob-dot aeth${pct >= 50 ? " active" : ""}`;
+    obTerr.className = `ob-dot terr${pct >= 75 ? " active" : ""}`;
+    obPyre.className = `ob-dot pyre${pct >= 100 ? " active" : ""}`;
+
     btnUndo.disabled = !s.canUndo || s.won;
     btnUndo.style.opacity = btnUndo.disabled ? "0.45" : "1";
   }
@@ -54,6 +84,8 @@
 
   function loadLevel(index) {
     winOverlay.classList.remove("visible");
+    elapsedSeconds = 0;
+    lives = 3;
     engine.loadLevel(index);
     updateHUD();
   }
@@ -134,6 +166,25 @@
     window.GlyphAudio.unlock();
     window.GlyphAudio.bond();
     startOverlay.classList.remove("visible");
+    instructionsOverlay.classList.remove("visible");
+  });
+
+  btnInstructions.addEventListener("click", () => {
+    window.GlyphAudio.unlock();
+    startOverlay.classList.remove("visible");
+    instructionsOverlay.classList.add("visible");
+  });
+
+  btnCloseInstructions.addEventListener("click", () => {
+    instructionsOverlay.classList.remove("visible");
+    startOverlay.classList.add("visible");
+  });
+
+  btnExit.addEventListener("click", () => {
+    started = false;
+    loadLevel(0);
+    window.close();
+    startOverlay.classList.add("visible");
   });
 
   btnUndo.addEventListener("click", () => {
@@ -196,6 +247,10 @@
 
     engine.tickAnimations(dt);
     particles.update(dt);
+    if (started && !engine.getState().won) {
+      elapsedSeconds += dt;
+      timerValue.textContent = formatTime(elapsedSeconds);
+    }
     renderer.render(engine.getState(), hovered, now / 1000);
 
     requestAnimationFrame(loop);

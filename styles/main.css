@@ -103,6 +103,74 @@ html, body {
   font-variant-numeric: tabular-nums;
 }
 
+.lives-dots {
+  color: #ff9c54;
+  letter-spacing: 0.14em;
+  text-shadow: 0 0 8px rgba(255, 156, 84, 0.55);
+}
+
+.obelisk-dots {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ob-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(110, 74, 46, 0.65);
+  border: 1px solid rgba(235, 174, 92, 0.3);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.ob-dot.sol.active { background: #ffb84d; box-shadow: 0 0 9px #ffb84d; }
+.ob-dot.aeth.active { background: #38e8ff; box-shadow: 0 0 9px #38e8ff; }
+.ob-dot.terr.active { background: #4ef2a8; box-shadow: 0 0 9px #4ef2a8; }
+.ob-dot.pyre.active { background: #ff7d47; box-shadow: 0 0 9px #ff7d47; }
+
+.ion-pill {
+  gap: 8px;
+}
+
+.ion-track {
+  width: 72px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(28, 14, 7, 0.78);
+  border: 1px solid rgba(235, 174, 92, 0.32);
+  overflow: hidden;
+}
+
+.ion-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ffb84d, #38e8ff);
+  box-shadow: 0 0 10px rgba(255, 184, 77, 0.55);
+  transition: width 0.25s ease;
+}
+
+.menu-tagline {
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #f0c078;
+  margin-bottom: 18px !important;
+}
+
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.menu-btn {
+  width: 100%;
+}
+
 .controls {
   display: flex;
   gap: 8px;

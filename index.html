@@ -13,22 +13,38 @@
         <span class="brand-glyph" aria-hidden="true">❖</span>
         <div class="brand-text">
           <h1>Glyph Quadrupole</h1>
-          <span id="level-label" class="subtitle">Level 1 · Resonance</span>
+          <span id="level-label" class="subtitle">Level 1 · First Resonance</span>
         </div>
       </div>
 
       <div class="stats">
         <div class="stat-pill">
-          <span class="stat-label">Bonds</span>
-          <span id="bonds-value" class="stat-value">0 / 0</span>
+          <span class="stat-label">Time</span>
+          <span id="timer-value" class="stat-value">00:00</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Lives</span>
+          <span id="lives-value" class="stat-value lives-dots" aria-label="3 lives remaining">♦ ♦ ♦</span>
+        </div>
+        <div class="stat-pill obelisk-pill">
+          <span class="stat-label">Obelisks</span>
+          <span class="obelisk-dots">
+            <i id="ob-sol" class="ob-dot" title="Solar Obelisk"></i>
+            <i id="ob-aeth" class="ob-dot" title="Aether Obelisk"></i>
+            <i id="ob-terr" class="ob-dot" title="Terra Obelisk"></i>
+            <i id="ob-pyre" class="ob-dot" title="Pyre Obelisk"></i>
+          </span>
+        </div>
+        <div class="stat-pill ion-pill">
+          <span class="stat-label">Ion</span>
+          <div class="ion-track">
+            <div id="ion-bar" class="ion-fill" style="width: 0%"></div>
+          </div>
+          <span id="bonds-value" class="stat-value">0%</span>
         </div>
         <div class="stat-pill">
           <span class="stat-label">Moves</span>
           <span id="moves-value" class="stat-value">0</span>
-        </div>
-        <div class="stat-pill">
-          <span class="stat-label">Par</span>
-          <span id="par-value" class="stat-value">0</span>
         </div>
       </div>
 
@@ -50,19 +66,36 @@
         <span class="legend-item"><i class="line clash"></i> Same poles repel</span>
       </div>
 
-      <!-- Start Overlay -->
+      <!-- Main Menu Overlay -->
       <div id="start-overlay" class="overlay visible">
-        <div class="overlay-card">
+        <div class="overlay-card menu-card">
           <div class="overlay-emblem">❖</div>
           <h2>Glyph Quadrupole</h2>
+          <p class="menu-tagline">Ancient Sandstone Monolith Courtyard</p>
+          <div class="menu-actions">
+            <button id="btn-start" class="primary-btn menu-btn">Play</button>
+            <button id="btn-instructions" class="secondary-btn menu-btn">Instructions</button>
+            <button id="btn-exit" class="secondary-btn menu-btn">Exit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Instructions Overlay -->
+      <div id="instructions-overlay" class="overlay">
+        <div class="overlay-card">
+          <h2>Instructions</h2>
           <p>
-            Rotate each crystalline glyph until every touching pole pairs
+            Rotate each carved sandstone glyph so every touching pole pairs
             <strong class="pos-text">(+)</strong> with
-            <strong class="neg-text">(−)</strong> to achieve harmonic equilibrium.
+            <strong class="neg-text">(−)</strong> to charge the winding energy tube.
           </p>
-          <p class="hint-line">Left-click: rotate clockwise · Right-click: counter-clockwise · Locked glyphs have a bronze frame.</p>
+          <p class="hint-line">
+            <strong>Left-click:</strong> rotate clockwise · <strong>Right-click:</strong> counter-clockwise<br />
+            <strong>Bronze-framed glyphs</strong> are locked anchors.<br />
+            Align bonds to awaken <strong>SOL</strong>, <strong>AETH</strong>, <strong>TERR</strong>, and <strong>PYRE</strong> obelisks.
+          </p>
           <div class="overlay-actions">
-            <button id="btn-start" class="primary-btn">Enter the Chamber</button>
+            <button id="btn-close-instructions" class="primary-btn">Back to Menu</button>
           </div>
         </div>
       </div>
