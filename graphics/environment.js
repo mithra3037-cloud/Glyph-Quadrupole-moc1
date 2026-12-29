@@ -635,12 +635,43 @@ window.GlyphEnvironment = (function () {
     // Field configuration status readout beneath the central monolith court
     if (configParts.length === 4) {
       const balanced = posCount === 2 && negCount === 2;
-      const banner = `${configParts.join("  ·  ")}   |   ${balanced ? "BALANCED QUADRUPOLE (2+/2−)" : `UNBALANCED (${posCount}+/${negCount}−)`}`;
+      const windSuffix = (state && state.levelIndex >= 1)
+        ? `   |   WIND: ${Math.sin(time * 0.45) >= 0 ? "→ BOOST" : "← HEADWIND"}`
+        : "";
+      const banner = `${configParts.join("  ·  ")}   |   ${balanced ? "BALANCED QUADRUPOLE (2+/2−)" : `UNBALANCED (${posCount}+/${negCount}−)`}${windSuffix}`;
       ctx.save();
       ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
       ctx.textAlign = "center";
       ctx.fillStyle = balanced ? "#7cffc2" : "#ffd175";
       ctx.fillText(banner, x + size / 2, y + size + 30);
+      ctx.restore();
+    }
+
+    // Moving desert wind zone band on Level 2+
+    if (state && state.levelIndex >= 1) {
+      const windDir = Math.sin(time * 0.45) >= 0 ? 1 : -1;
+      const bandW = size * 0.28;
+      const bandX = x + ((Math.sin(time * 0.32) + 1) / 2) * (size - bandW);
+      ctx.save();
+      const wGrad = ctx.createLinearGradient(bandX, y, bandX + bandW, y);
+      wGrad.addColorStop(0, "rgba(235, 178, 108, 0)");
+      wGrad.addColorStop(0.5, "rgba(235, 178, 108, 0.16)");
+      wGrad.addColorStop(1, "rgba(235, 178, 108, 0)");
+      ctx.fillStyle = wGrad;
+      ctx.fillRect(bandX, y, bandW, size);
+
+      // Animated wind direction chevrons inside the moving zone
+      ctx.strokeStyle = "rgba(255, 224, 150, 0.55)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 3; i++) {
+        const wy = y + size * (0.24 + i * 0.26);
+        const wx = bandX + bandW * 0.5 + Math.sin(time * 5 + i) * 14 * windDir;
+        ctx.beginPath();
+        ctx.moveTo(wx - 8 * windDir, wy - 6);
+        ctx.lineTo(wx + 6 * windDir, wy);
+        ctx.lineTo(wx - 8 * windDir, wy + 6);
+        ctx.stroke();
+      }
       ctx.restore();
     }
 
