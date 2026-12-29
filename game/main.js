@@ -19,6 +19,9 @@
   const startOverlay = document.getElementById("start-overlay");
   const instructionsOverlay = document.getElementById("instructions-overlay");
   const winOverlay = document.getElementById("win-overlay");
+  const gameoverOverlay = document.getElementById("gameover-overlay");
+  const gameoverReason = document.getElementById("gameover-reason");
+  const btnRetryGameover = document.getElementById("btn-retry-gameover");
   const winStars = document.getElementById("win-stars");
   const winTitle = document.getElementById("win-title");
   const winSummary = document.getElementById("win-summary");
@@ -40,8 +43,9 @@
 
   let hovered = null;
   let started = false;
-  let elapsedSeconds = 0;
+  let timeRemaining = 180;
   let lives = 3;
+  let isGameOver = false;
   let selectedObelisk = 0;
   const obeliskControls = [
     { name: "SOL", active: false, polarity: 1, selected: true, pulse: 0, color: "#ffb84d" },
@@ -96,7 +100,7 @@
     const pct = s.totalEdges > 0 ? Math.round((s.bondCount / s.totalEdges) * 100) : 0;
 
     levelLabel.textContent = `Level ${s.levelIndex + 1} · ${s.level.name}`;
-    timerValue.textContent = formatTime(elapsedSeconds);
+    timerValue.textContent = formatTime(timeRemaining);
     livesValue.textContent = "♦ ".repeat(lives).trim() || "—";
     bondsValue.textContent = `${pct}%`;
     ionBar.style.width = `${pct}%`;
@@ -122,9 +126,19 @@
     winOverlay.classList.add("visible");
   }
 
+  function triggerGameOver(reason) {
+    if (isGameOver) return;
+    isGameOver = true;
+    gameoverReason.textContent = reason;
+    gameoverOverlay.classList.add("visible");
+    window.GlyphAudio.locked();
+  }
+
   function loadLevel(index) {
     winOverlay.classList.remove("visible");
-    elapsedSeconds = 0;
+    gameoverOverlay.classList.remove("visible");
+    isGameOver = false;
+    timeRemaining = 180;
     lives = 3;
     unstableTiles.clear();
     engine.loadLevel(index);
@@ -272,6 +286,10 @@
     loadLevel(engine.getState().levelIndex + 1);
   });
 
+  btnRetryGameover.addEventListener("click", () => {
+    loadLevel(engine.getState().levelIndex);
+  });
+
   // Keyboard shortcuts
   window.addEventListener("keydown", (e) => {
     if (!started) {
@@ -302,9 +320,12 @@
 
     engine.tickAnimations(dt);
     particles.update(dt);
-    if (started && !engine.getState().won) {
-      elapsedSeconds += dt;
-      timerValue.textContent = formatTime(elapsedSeconds);
+    if (started && !engine.getState().won && !isGameOver) {
+      timeRemaining = Math.max(0, timeRemaining - dt);
+      timerValue.textContent = formatTime(timeRemaining);
+      if (timeRemaining <= 0) {
+        triggerGameOver("Time ran out before equilibrium was reached.");
+      }
     }
     for (const ob of obeliskControls) {
       if (ob.pulse > 0) ob.pulse = Math.max(0, ob.pulse - dt * 3);
@@ -323,7 +344,7 @@
           particles.burst(pt.x, pt.y, "#ff5277", 18, 140);
           updateHUD();
           if (lives <= 0) {
-            loadLevel(engine.getState().levelIndex);
+            triggerGameOver("All 3 lives were lost to crumbling sandstone tiles.");
             break;
           }
         }
