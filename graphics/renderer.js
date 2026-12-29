@@ -143,9 +143,10 @@ window.GlyphRenderer = (function () {
 
       computeBoardLayout(level.size);
 
-      // Carved sandstone courtyard plinth & corner braziers behind board
+      // Carved sandstone courtyard plinth, 4 obelisk poles, & corner braziers
       if (window.GlyphEnvironment) {
         window.GlyphEnvironment.drawCourtyardFrame(ctx, boardRect, time);
+        window.GlyphEnvironment.drawEnergyTubeAndNodes(ctx, boardRect, state, time);
       }
 
       // Draw harmonic beams behind tiles for clean layering

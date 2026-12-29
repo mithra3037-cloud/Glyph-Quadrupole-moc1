@@ -352,6 +352,177 @@ window.GlyphEnvironment = (function () {
     // Corner braziers framing the monolith court
     drawBrazier(ctx, x + 10, y - 6, time, 0.3);
     drawBrazier(ctx, x + w - 10, y - 6, time, 2.1);
+
+    // Four carved sandstone obelisk poles arranged around the central board
+    const obH = Math.max(46, Math.min(78, boardRect.tileSize * 0.62));
+    const obW = Math.max(14, obH * 0.28);
+    drawObeliskPole(ctx, x - obW * 0.9, y + obH * 0.55, obW, obH, "#ffb84d", time, 0.0);
+    drawObeliskPole(ctx, x + w + obW * 0.9, y + obH * 0.55, obW, obH, "#38e8ff", time, 1.5);
+    drawObeliskPole(ctx, x - obW * 0.9, y + h - 8, obW, obH * 0.92, "#38e8ff", time, 3.0);
+    drawObeliskPole(ctx, x + w + obW * 0.9, y + h - 8, obW, obH * 0.92, "#ffb84d", time, 4.5);
+  }
+
+  function drawObeliskPole(ctx, x, baseY, w, h, glowColor, time, phase) {
+    ctx.save();
+    // Cast shadow
+    ctx.fillStyle = "rgba(32, 14, 6, 0.42)";
+    ctx.beginPath();
+    ctx.ellipse(x - w * 0.4, baseY + 4, w * 1.1, w * 0.28, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Base plinth
+    ctx.fillStyle = "#4d2814";
+    ctx.fillRect(x - w * 0.72, baseY - 10, w * 1.44, 10);
+
+    // Tapered sandstone shaft
+    const shaftTop = baseY - h;
+    const grad = ctx.createLinearGradient(x - w * 0.5, 0, x + w * 0.5, 0);
+    grad.addColorStop(0, "#4e2813");
+    grad.addColorStop(0.55, "#9c5c2a");
+    grad.addColorStop(1, "#e5b05f");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.52, baseY - 10);
+    ctx.lineTo(x - w * 0.34, shaftTop);
+    ctx.lineTo(x + w * 0.34, shaftTop);
+    ctx.lineTo(x + w * 0.52, baseY - 10);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing rune bands etched along the obelisk
+    const pulse = 0.6 + Math.sin(time * 3.5 + phase) * 0.32;
+    ctx.strokeStyle = glowColor;
+    ctx.globalAlpha = pulse;
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = 10;
+    ctx.lineWidth = 2;
+    for (let i = 1; i <= 3; i++) {
+      const ly = baseY - 10 - (h - 16) * (i / 4);
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.3, ly);
+      ctx.lineTo(x + w * 0.3, ly);
+      ctx.stroke();
+    }
+
+    // Pyramidion capstone
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = glowColor;
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.36, shaftTop);
+    ctx.lineTo(x, shaftTop - w * 0.85);
+    ctx.lineTo(x + w * 0.36, shaftTop);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawEnergyTubeAndNodes(ctx, boardRect, state, time) {
+    const { x, y, size } = boardRect;
+    const ratio = state.totalEdges > 0 ? state.bondCount / state.totalEdges : 0;
+
+    // Two-node quadrupole core rings in the recessed court behind the grid
+    const nodeA = { x: x + size * 0.14, y: y + size * 0.16 }; // Start node
+    const nodeB = { x: x + size * 0.86, y: y + size * 0.84 }; // Destination node
+    const core1 = { x: x + size * 0.34, y: y + size * 0.5 };
+    const core2 = { x: x + size * 0.66, y: y + size * 0.5 };
+
+    // Winding S-curve energy pathway connecting Start -> Core 1 -> Core 2 -> Destination
+    const pathPts = [
+      nodeA,
+      { x: x + size * 0.08, y: y + size * 0.5 },
+      core1,
+      { x: x + size * 0.5, y: y + size * 0.24 },
+      core2,
+      { x: x + size * 0.92, y: y + size * 0.5 },
+      nodeB
+    ];
+
+    function traceSmoothPath() {
+      ctx.beginPath();
+      ctx.moveTo(pathPts[0].x, pathPts[0].y);
+      for (let i = 1; i < pathPts.length - 1; i++) {
+        const xc = (pathPts[i].x + pathPts[i + 1].x) / 2;
+        const yc = (pathPts[i].y + pathPts[i + 1].y) / 2;
+        ctx.quadraticCurveTo(pathPts[i].x, pathPts[i].y, xc, yc);
+      }
+      const last = pathPts[pathPts.length - 1];
+      ctx.lineTo(last.x, last.y);
+    }
+
+    ctx.save();
+    // Recessed stone channel
+    traceSmoothPath();
+    ctx.strokeStyle = "rgba(32, 16, 8, 0.72)";
+    ctx.lineWidth = Math.max(12, size * 0.036);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.stroke();
+
+    // Bronze outer tube casing
+    traceSmoothPath();
+    ctx.strokeStyle = "rgba(218, 158, 82, 0.42)";
+    ctx.lineWidth = Math.max(8, size * 0.026);
+    ctx.stroke();
+
+    // Glowing inner energy stream (intensifies as bonds connect)
+    const flowGrad = ctx.createLinearGradient(nodeA.x, nodeA.y, nodeB.x, nodeB.y);
+    flowGrad.addColorStop(0, "#ffb84d");
+    flowGrad.addColorStop(0.5, ratio >= 1 ? "#7cffc2" : "#ffe08a");
+    flowGrad.addColorStop(1, "#38e8ff");
+    traceSmoothPath();
+    ctx.strokeStyle = flowGrad;
+    ctx.globalAlpha = 0.28 + ratio * 0.58;
+    ctx.shadowColor = ratio >= 1 ? "#7cffc2" : "#ffb84d";
+    ctx.shadowBlur = 10 + ratio * 16;
+    ctx.lineWidth = Math.max(3, size * 0.011);
+    ctx.setLineDash([14, 14]);
+    ctx.lineDashOffset = -time * (28 + ratio * 56);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+
+    // Two-node quadrupole core rings
+    for (const [pt, col] of [[core1, "#ffb84d"], [core2, "#38e8ff"]]) {
+      const r = Math.max(18, size * 0.08);
+      ctx.globalAlpha = 0.24 + ratio * 0.28;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, r + Math.sin(time * 2.5) * 2.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // Glowing START and DESTINATION node indicators outside the frame corners
+    ctx.globalAlpha = 1;
+    const badgeStart = { x: x - 18, y: y + 18 };
+    const badgeEnd = { x: x + size + 18, y: y + size - 18 };
+    for (const [pt, col, label] of [
+      [badgeStart, "#ffb84d", "START"],
+      [badgeEnd, "#38e8ff", "GOAL"]
+    ]) {
+      ctx.fillStyle = "#2b160b";
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2.4;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 14;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#fff1d6";
+      ctx.fillText(label, pt.x, pt.y + 24);
+    }
+
+    ctx.restore();
   }
 
   return {
@@ -361,6 +532,7 @@ window.GlyphEnvironment = (function () {
       drawSandyGround(ctx, width, height);
       drawRuins(ctx, width, height);
     },
-    drawCourtyardFrame
+    drawCourtyardFrame,
+    drawEnergyTubeAndNodes
   };
 })();
