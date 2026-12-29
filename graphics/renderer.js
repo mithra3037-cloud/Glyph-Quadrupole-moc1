@@ -132,7 +132,7 @@ window.GlyphRenderer = (function () {
 
       // Ancient sandstone monolith courtyard backdrop
       if (window.GlyphEnvironment) {
-        window.GlyphEnvironment.drawBackdrop(ctx, width, height, time);
+        window.GlyphEnvironment.drawBackdrop(ctx, width, height, time, state.levelIndex || 0);
       }
 
       // Ambient golden dust motes drifting across sunbeams

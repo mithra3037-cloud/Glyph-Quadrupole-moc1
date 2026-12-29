@@ -4,16 +4,42 @@
  * weathered stone pillars, desert ruins, sandy ground, and flickering braziers.
  */
 window.GlyphEnvironment = (function () {
-  function drawSky(ctx, width, height, time) {
+  function drawSky(ctx, width, height, time, levelIndex = 0) {
+    const isStorm = levelIndex >= 1;
     const sky = ctx.createLinearGradient(0, 0, 0, height);
-    sky.addColorStop(0, "#2f1712");
-    sky.addColorStop(0.24, "#6e3018");
-    sky.addColorStop(0.46, "#b85c24");
-    sky.addColorStop(0.64, "#e69a42");
-    sky.addColorStop(0.76, "#f5ca7a");
-    sky.addColorStop(1, "#7d4c26");
+    if (isStorm) {
+      sky.addColorStop(0, "#140c10");
+      sky.addColorStop(0.28, "#381c14");
+      sky.addColorStop(0.52, "#6b3119");
+      sky.addColorStop(0.72, "#9c5226");
+      sky.addColorStop(1, "#3b2012");
+    } else {
+      sky.addColorStop(0, "#2f1712");
+      sky.addColorStop(0.24, "#6e3018");
+      sky.addColorStop(0.46, "#b85c24");
+      sky.addColorStop(0.64, "#e69a42");
+      sky.addColorStop(0.76, "#f5ca7a");
+      sky.addColorStop(1, "#7d4c26");
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
+
+    // Blowing sand streaks across the storm court on Level 2+
+    if (isStorm) {
+      ctx.save();
+      ctx.strokeStyle = "rgba(235, 178, 108, 0.16)";
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 14; i++) {
+        const sy = ((i * 67 + time * 12) % height);
+        const sx = ((i * 190 - time * (160 + (i % 4) * 35)) % (width + 240) + width + 240) % (width + 240) - 120;
+        const len = 70 + (i % 3) * 45;
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx + len, sy + 6);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Radiant low sun near center-right horizon
     const sunX = width * 0.68;
@@ -810,8 +836,8 @@ window.GlyphEnvironment = (function () {
       }
       return null;
     },
-    drawBackdrop(ctx, width, height, time) {
-      drawSky(ctx, width, height, time);
+    drawBackdrop(ctx, width, height, time, levelIndex = 0) {
+      drawSky(ctx, width, height, time, levelIndex);
       drawMountains(ctx, width, height);
       drawSandyGround(ctx, width, height);
       drawRuins(ctx, width, height);

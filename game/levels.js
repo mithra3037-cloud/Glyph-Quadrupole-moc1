@@ -5,7 +5,7 @@
 window.GlyphLevels = (function () {
   const PRESETS = [
     { name: "Peaceful Courtyard", size: 2, lockedRatio: 0.25, scrambleMax: 2, seed: 101, windObstacles: false },
-    { name: "Twin Dipole", size: 3, lockedRatio: 0.30, scrambleMax: 3, seed: 204 },
+    { name: "Storm Ruin Court", size: 3, lockedRatio: 0.30, scrambleMax: 3, seed: 204, windObstacles: true },
     { name: "Harmonic Cross", size: 3, lockedRatio: 0.22, scrambleMax: 3, seed: 309 },
     { name: "Amber Lattice", size: 4, lockedRatio: 0.25, scrambleMax: 3, seed: 412 },
     { name: "Cyan Vortex", size: 4, lockedRatio: 0.18, scrambleMax: 4, seed: 527 },
