@@ -565,67 +565,6 @@ window.GlyphEnvironment = (function () {
     const { x, y, size } = boardRect;
     const ratio = state.totalEdges > 0 ? state.bondCount / state.totalEdges : 0;
 
-    function getPointAlongTube(u) {
-      const clamped = Math.max(0, Math.min(1, u));
-      const totalSegs = pathPts.length - 1;
-      const scaled = clamped * totalSegs;
-      const idx = Math.min(totalSegs - 1, Math.floor(scaled));
-      const localT = scaled - idx;
-      const p0 = pathPts[idx];
-      const p1 = pathPts[idx + 1];
-      return {
-        x: p0.x + (p1.x - p0.x) * localT,
-        y: p0.y + (p1.y - p0.y) * localT
-      };
-    }
-
-    // Glowing ion particle traveling strictly inside the winding energy tube
-    const activeCount = controls ? controls.filter((c) => c.active).length : 4;
-    const netPolarity = posCount - negCount;
-    const dir = netPolarity < 0 ? -1 : 1; // Negative net field reverses ion flow
-    const ionSpeed = 0.14 + activeCount * 0.045 + ratio * 0.18;
-    const rawPos = (time * ionSpeed * dir) % 1;
-    const ionU = rawPos < 0 ? rawPos + 1 : rawPos;
-    const ionColor = ratio >= 1 ? "#7cffc2" : (dir > 0 ? "#ffe07d" : "#38e8ff");
-
-    // Smooth glowing particle trail strictly inside the tube
-    ctx.save();
-    const trailSteps = 12;
-    for (let s = trailSteps; s >= 1; s--) {
-      const trailRaw = (ionU - dir * s * 0.018) % 1;
-      const trailU = trailRaw < 0 ? trailRaw + 1 : trailRaw;
-      const tp = getPointAlongTube(trailU);
-      const frac = 1 - s / (trailSteps + 1);
-      ctx.globalAlpha = frac * 0.65;
-      ctx.fillStyle = ionColor;
-      ctx.shadowColor = ionColor;
-      ctx.shadowBlur = 10 * frac;
-      ctx.beginPath();
-      ctx.arc(tp.x, tp.y, Math.max(2, size * 0.008 * (0.4 + frac * 0.7)), 0, Math.PI * 2);
-      ctx.fill();
-    }
-
-    // Main glowing ion core orb
-    const ionPt = getPointAlongTube(ionU);
-    const ionR = Math.max(5.5, size * 0.016);
-    const halo = ctx.createRadialGradient(ionPt.x, ionPt.y, 1, ionPt.x, ionPt.y, ionR * 2.4);
-    halo.addColorStop(0, "rgba(255, 255, 255, 0.98)");
-    halo.addColorStop(0.35, ionColor);
-    halo.addColorStop(1, "rgba(255, 184, 77, 0)");
-    ctx.globalAlpha = 1;
-    ctx.fillStyle = halo;
-    ctx.beginPath();
-    ctx.arc(ionPt.x, ionPt.y, ionR * 2.4, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = "#ffffff";
-    ctx.shadowColor = ionColor;
-    ctx.shadowBlur = 16;
-    ctx.beginPath();
-    ctx.arc(ionPt.x, ionPt.y, ionR * 0.65, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
     // Two-node quadrupole core rings in the recessed court behind the grid
     const nodeA = { x: x + size * 0.14, y: y + size * 0.16 }; // Start node
     const nodeB = { x: x + size * 0.86, y: y + size * 0.84 }; // Destination node
