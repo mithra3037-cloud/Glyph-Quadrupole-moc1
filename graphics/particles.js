@@ -7,17 +7,19 @@ window.GlyphParticles = (function () {
     const particles = [];
     const motes = [];
 
-    function initMotes(count = 36) {
+    function initMotes(count = 48) {
       motes.length = 0;
       for (let i = 0; i < count; i++) {
         motes.push({
           x: Math.random(),
           y: Math.random(),
-          vx: -0.012 - Math.random() * 0.014,
-          vy: -0.003 + Math.random() * 0.008,
-          r: 1 + Math.random() * 2.2,
-          alpha: 0.18 + Math.random() * 0.38,
-          hue: Math.random() < 0.7 ? 38 : 26
+          vx: -0.014 - Math.random() * 0.018,
+          vy: -0.004 + Math.random() * 0.009,
+          r: 0.9 + Math.random() * 2.4,
+          alpha: 0.16 + Math.random() * 0.4,
+          hue: Math.random() < 0.72 ? 38 : 26,
+          phase: Math.random() * Math.PI * 2,
+          driftAmp: 0.003 + Math.random() * 0.005
         });
       }
     }
@@ -60,12 +62,20 @@ window.GlyphParticles = (function () {
     }
 
     function drawMotes(ctx, width, height) {
+      const now = performance.now() / 1000;
+      ctx.save();
       for (const m of motes) {
-        ctx.fillStyle = `hsla(${m.hue}, 90%, 70%, ${m.alpha})`;
+        const pulse = 0.7 + 0.3 * Math.sin(now * 1.8 + m.phase);
+        const mx = m.x * width;
+        const my = (m.y + Math.sin(now * 1.1 + m.phase) * m.driftAmp) * height;
+        ctx.fillStyle = `hsla(${m.hue}, 92%, 74%, ${m.alpha * pulse})`;
+        ctx.shadowColor = `hsla(${m.hue}, 95%, 68%, 0.45)`;
+        ctx.shadowBlur = m.r * 3;
         ctx.beginPath();
-        ctx.arc(m.x * width, m.y * height, m.r, 0, Math.PI * 2);
+        ctx.arc(mx, my, m.r, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
 
     function drawParticles(ctx) {

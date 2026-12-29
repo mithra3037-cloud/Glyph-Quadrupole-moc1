@@ -24,22 +24,23 @@ window.GlyphEnvironment = (function () {
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, width, height);
 
-    // Blowing sand streaks across the storm court on Level 2+
-    if (isStorm) {
-      ctx.save();
-      ctx.strokeStyle = "rgba(235, 178, 108, 0.16)";
-      ctx.lineWidth = 2;
-      for (let i = 0; i < 14; i++) {
-        const sy = ((i * 67 + time * 12) % height);
-        const sx = ((i * 190 - time * (160 + (i % 4) * 35)) % (width + 240) + width + 240) % (width + 240) - 120;
-        const len = 70 + (i % 3) * 45;
-        ctx.beginPath();
-        ctx.moveTo(sx, sy);
-        ctx.lineTo(sx + len, sy + 6);
-        ctx.stroke();
-      }
-      ctx.restore();
+    // Blowing sand streaks (gentle golden drift on Level 1, stronger storm gusts on Level 2+)
+    ctx.save();
+    const streakCount = isStorm ? 18 : 7;
+    const baseSpeed = isStorm ? 175 : 55;
+    ctx.strokeStyle = isStorm ? "rgba(235, 178, 108, 0.20)" : "rgba(255, 222, 152, 0.09)";
+    ctx.lineWidth = isStorm ? 2 : 1.4;
+    ctx.lineCap = "round";
+    for (let i = 0; i < streakCount; i++) {
+      const sy = ((i * 67 + time * (isStorm ? 12 : 5)) % height);
+      const sx = ((i * 190 - time * (baseSpeed + (i % 4) * 28)) % (width + 240) + width + 240) % (width + 240) - 120;
+      const len = (isStorm ? 75 : 48) + (i % 3) * (isStorm ? 45 : 26);
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + len, sy + (isStorm ? 7 : 3));
+      ctx.stroke();
     }
+    ctx.restore();
 
     // Radiant low sun near center-right horizon
     const sunX = width * 0.68;
@@ -619,16 +620,29 @@ window.GlyphEnvironment = (function () {
 
       ctx.save();
       ctx.strokeStyle = col;
-      ctx.globalAlpha = 0.38;
-      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.42 + 0.12 * Math.sin(time * 4 + i);
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 8;
       ctx.setLineDash([7, 9]);
       // + pushes outward toward core, - pulls inward toward obelisk
-      ctx.lineDashOffset = polarity > 0 ? -time * 36 : time * 36;
+      ctx.lineDashOffset = polarity > 0 ? -time * 38 : time * 38;
       ctx.beginPath();
       ctx.moveTo(box.cx, box.cy);
       ctx.lineTo(target.x, target.y);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Animated directional pulse bead along each active field line
+      const rawBead = (time * 0.65 + i * 0.25) % 1;
+      const beadT = polarity > 0 ? rawBead : 1 - rawBead;
+      const bx = box.cx + (target.x - box.cx) * beadT;
+      const by = box.cy + (target.y - box.cy) * beadT;
+      ctx.fillStyle = "#fff8e8";
+      ctx.globalAlpha = 0.88;
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.2, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
     }
 
@@ -755,20 +769,22 @@ window.GlyphEnvironment = (function () {
 
     // Smooth glowing particle trail strictly inside the tube
     ctx.save();
-    const trailSteps = 12;
+    ctx.globalCompositeOperation = "lighter";
+    const trailSteps = 18;
     for (let s = trailSteps; s >= 1; s--) {
-      const trailRaw = (ionU - dir * s * 0.018) % 1;
+      const trailRaw = (ionU - dir * s * 0.015) % 1;
       const trailU = trailRaw < 0 ? trailRaw + 1 : trailRaw;
       const tp = getPointAlongTube(trailU);
       const frac = 1 - s / (trailSteps + 1);
-      ctx.globalAlpha = frac * 0.65;
+      ctx.globalAlpha = frac * 0.7;
       ctx.fillStyle = ionColor;
       ctx.shadowColor = ionColor;
-      ctx.shadowBlur = 10 * frac;
+      ctx.shadowBlur = 12 * frac;
       ctx.beginPath();
-      ctx.arc(tp.x, tp.y, Math.max(2, size * 0.008 * (0.4 + frac * 0.7)), 0, Math.PI * 2);
+      ctx.arc(tp.x, tp.y, Math.max(2, size * 0.009 * (0.35 + frac * 0.75)), 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalCompositeOperation = "source-over";
 
     // Main glowing ion core orb
     const ionPt = getPointAlongTube(ionU);
