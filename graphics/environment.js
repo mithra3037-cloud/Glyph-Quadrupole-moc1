@@ -353,66 +353,198 @@ window.GlyphEnvironment = (function () {
     drawBrazier(ctx, x + 10, y - 6, time, 0.3);
     drawBrazier(ctx, x + w - 10, y - 6, time, 2.1);
 
-    // Four carved sandstone obelisk poles arranged around the central board
-    const obH = Math.max(46, Math.min(78, boardRect.tileSize * 0.62));
-    const obW = Math.max(14, obH * 0.28);
-    drawObeliskPole(ctx, x - obW * 0.9, y + obH * 0.55, obW, obH, "#ffb84d", time, 0.0);
-    drawObeliskPole(ctx, x + w + obW * 0.9, y + obH * 0.55, obW, obH, "#38e8ff", time, 1.5);
-    drawObeliskPole(ctx, x - obW * 0.9, y + h - 8, obW, obH * 0.92, "#38e8ff", time, 3.0);
-    drawObeliskPole(ctx, x + w + obW * 0.9, y + h - 8, obW, obH * 0.92, "#ffb84d", time, 4.5);
+    // Determine active/inactive state of each obelisk from puzzle bond progress
+    const progress = state && state.totalEdges > 0 ? state.bondCount / state.totalEdges : 0;
+    const activeFlags = [
+      progress >= 0.25, // NW Solar
+      progress >= 0.50, // NE Aether
+      progress >= 0.75, // SW Terra
+      progress >= 1.00  // SE Pyre
+    ];
+
+    // Four distinct detailed sandstone obelisk poles arranged around the central board
+    const obH = Math.max(58, Math.min(92, boardRect.tileSize * 0.78));
+    const obW = Math.max(18, obH * 0.28);
+    drawObeliskPole(ctx, x - obW * 1.05, y + obH * 0.62, obW, obH, {
+      name: "SOL",
+      activeColor: "#ffb84d",
+      inactiveColor: "#6a4c36",
+      symbol: "sun",
+      active: activeFlags[0],
+      time,
+      phase: 0.0
+    });
+    drawObeliskPole(ctx, x + w + obW * 1.05, y + obH * 0.62, obW, obH, {
+      name: "AETH",
+      activeColor: "#38e8ff",
+      inactiveColor: "#4f5a60",
+      symbol: "wave",
+      active: activeFlags[1],
+      time,
+      phase: 1.6
+    });
+    drawObeliskPole(ctx, x - obW * 1.05, y + h - 4, obW, obH * 0.96, {
+      name: "TERR",
+      activeColor: "#4ef2a8",
+      inactiveColor: "#4c5c4f",
+      symbol: "chevron",
+      active: activeFlags[2],
+      time,
+      phase: 3.1
+    });
+    drawObeliskPole(ctx, x + w + obW * 1.05, y + h - 4, obW, obH * 0.96, {
+      name: "PYRE",
+      activeColor: "#ff7d47",
+      inactiveColor: "#664336",
+      symbol: "flame",
+      active: activeFlags[3],
+      time,
+      phase: 4.7
+    });
   }
 
-  function drawObeliskPole(ctx, x, baseY, w, h, glowColor, time, phase) {
+  function drawEtchedSymbol(ctx, symbol, x, y, r, color, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.globalAlpha = alpha;
+    ctx.lineWidth = 1.6;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+
+    if (symbol === "sun") {
+      ctx.beginPath();
+      ctx.moveTo(0, -r);
+      ctx.lineTo(r * 0.8, 0);
+      ctx.lineTo(0, r);
+      ctx.lineTo(-r * 0.8, 0);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (symbol === "wave") {
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.72, -Math.PI * 0.75, Math.PI * 0.75);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.35, 0);
+      ctx.lineTo(r * 0.5, 0);
+      ctx.stroke();
+    } else if (symbol === "chevron") {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.7, r * 0.2);
+      ctx.lineTo(0, -r * 0.6);
+      ctx.lineTo(r * 0.7, r * 0.2);
+      ctx.moveTo(-r * 0.5, r * 0.7);
+      ctx.lineTo(0, r * 0.1);
+      ctx.lineTo(r * 0.5, r * 0.7);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(0, -r * 0.85);
+      ctx.quadraticCurveTo(r * 0.8, 0, 0, r * 0.75);
+      ctx.quadraticCurveTo(-r * 0.8, 0, 0, -r * 0.85);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawObeliskPole(ctx, x, baseY, w, h, cfg) {
+    const { activeColor, inactiveColor, symbol, active, time, phase, name } = cfg;
+    const color = active ? activeColor : inactiveColor;
+    const pulse = active ? (0.72 + Math.sin(time * 4.2 + phase) * 0.26) : 0.34;
+    const altPolarity = Math.sin(time * 2.1 + phase) >= 0 ? "+" : "−";
+
     ctx.save();
     // Cast shadow
-    ctx.fillStyle = "rgba(32, 14, 6, 0.42)";
+    ctx.fillStyle = "rgba(32, 14, 6, 0.45)";
     ctx.beginPath();
-    ctx.ellipse(x - w * 0.4, baseY + 4, w * 1.1, w * 0.28, 0, 0, Math.PI * 2);
+    ctx.ellipse(x - w * 0.42, baseY + 5, w * 1.2, w * 0.3, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Base plinth
-    ctx.fillStyle = "#4d2814";
-    ctx.fillRect(x - w * 0.72, baseY - 10, w * 1.44, 10);
+    // Active ambient aura behind obelisk
+    if (active) {
+      const aura = ctx.createRadialGradient(x, baseY - h * 0.6, 2, x, baseY - h * 0.6, h * 0.85);
+      aura.addColorStop(0, color + "55");
+      aura.addColorStop(1, color + "00");
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(x, baseY - h * 0.6, h * 0.85, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    // Tapered sandstone shaft
+    // Two-tier stepped sandstone plinth
+    ctx.fillStyle = "#3f2010";
+    ctx.fillRect(x - w * 0.82, baseY - 9, w * 1.64, 9);
+    ctx.fillStyle = "#6e3b1d";
+    ctx.fillRect(x - w * 0.68, baseY - 15, w * 1.36, 6);
+
+    // Tapered sandstone shaft with left shadow & right sunlit bevel
     const shaftTop = baseY - h;
-    const grad = ctx.createLinearGradient(x - w * 0.5, 0, x + w * 0.5, 0);
-    grad.addColorStop(0, "#4e2813");
-    grad.addColorStop(0.55, "#9c5c2a");
-    grad.addColorStop(1, "#e5b05f");
+    const grad = ctx.createLinearGradient(x - w * 0.55, 0, x + w * 0.55, 0);
+    grad.addColorStop(0, "#462311");
+    grad.addColorStop(0.45, "#8e5125");
+    grad.addColorStop(0.82, "#d18f44");
+    grad.addColorStop(1, "#f2c374");
     ctx.fillStyle = grad;
     ctx.beginPath();
-    ctx.moveTo(x - w * 0.52, baseY - 10);
-    ctx.lineTo(x - w * 0.34, shaftTop);
-    ctx.lineTo(x + w * 0.34, shaftTop);
-    ctx.lineTo(x + w * 0.52, baseY - 10);
+    ctx.moveTo(x - w * 0.54, baseY - 15);
+    ctx.lineTo(x - w * 0.36, shaftTop);
+    ctx.lineTo(x + w * 0.36, shaftTop);
+    ctx.lineTo(x + w * 0.54, baseY - 15);
     ctx.closePath();
     ctx.fill();
 
-    // Glowing rune bands etched along the obelisk
-    const pulse = 0.6 + Math.sin(time * 3.5 + phase) * 0.32;
-    ctx.strokeStyle = glowColor;
-    ctx.globalAlpha = pulse;
-    ctx.shadowColor = glowColor;
-    ctx.shadowBlur = 10;
-    ctx.lineWidth = 2;
-    for (let i = 1; i <= 3; i++) {
-      const ly = baseY - 10 - (h - 16) * (i / 4);
-      ctx.beginPath();
-      ctx.moveTo(x - w * 0.3, ly);
-      ctx.lineTo(x + w * 0.3, ly);
-      ctx.stroke();
+    // Recessed inner carved panel
+    ctx.fillStyle = "rgba(38, 19, 9, 0.36)";
+    ctx.beginPath();
+    ctx.moveTo(x - w * 0.24, baseY - 22);
+    ctx.lineTo(x - w * 0.16, shaftTop + 10);
+    ctx.lineTo(x + w * 0.16, shaftTop + 10);
+    ctx.lineTo(x + w * 0.24, baseY - 22);
+    ctx.closePath();
+    ctx.fill();
+
+    // Etched glowing rune symbol + alternating field polarity glyph
+    ctx.shadowColor = color;
+    ctx.shadowBlur = active ? 14 : 0;
+    const symY = baseY - 15 - (h - 22) * 0.58;
+    drawEtchedSymbol(ctx, symbol, x, symY, Math.max(4.5, w * 0.24), color, pulse);
+
+    // Alternating +/- field indicator etched lower on shaft
+    const polY = baseY - 15 - (h - 22) * 0.24;
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = active ? pulse : 0.38;
+    ctx.lineWidth = 1.8;
+    const pr = Math.max(3, w * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(x - pr, polY);
+    ctx.lineTo(x + pr, polY);
+    if (altPolarity === "+") {
+      ctx.moveTo(x, polY - pr);
+      ctx.lineTo(x, polY + pr);
     }
+    ctx.stroke();
 
     // Pyramidion capstone
     ctx.globalAlpha = 1;
-    ctx.fillStyle = glowColor;
+    ctx.fillStyle = active ? color : "#5a3c28";
+    ctx.shadowBlur = active ? 18 : 0;
     ctx.beginPath();
-    ctx.moveTo(x - w * 0.36, shaftTop);
-    ctx.lineTo(x, shaftTop - w * 0.85);
-    ctx.lineTo(x + w * 0.36, shaftTop);
+    ctx.moveTo(x - w * 0.38, shaftTop);
+    ctx.lineTo(x, shaftTop - w * 0.92);
+    ctx.lineTo(x + w * 0.38, shaftTop);
     ctx.closePath();
     ctx.fill();
+
+    // Status label underneath plinth
+    ctx.shadowBlur = 0;
+    ctx.font = "700 9px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillStyle = active ? color : "rgba(214, 178, 134, 0.55)";
+    ctx.fillText(name, x, baseY + 12);
     ctx.restore();
   }
 
