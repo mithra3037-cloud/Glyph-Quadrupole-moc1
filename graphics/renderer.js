@@ -145,7 +145,7 @@ window.GlyphRenderer = (function () {
 
       // Carved sandstone courtyard plinth, 4 obelisk poles, & corner braziers
       if (window.GlyphEnvironment) {
-        window.GlyphEnvironment.drawCourtyardFrame(ctx, boardRect, time);
+        window.GlyphEnvironment.drawCourtyardFrame(ctx, boardRect, time, state);
         window.GlyphEnvironment.drawEnergyTubeAndNodes(ctx, boardRect, state, time);
       }
 

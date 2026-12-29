@@ -314,7 +314,7 @@ window.GlyphEnvironment = (function () {
     ctx.restore();
   }
 
-  function drawCourtyardFrame(ctx, boardRect, time) {
+  function drawCourtyardFrame(ctx, boardRect, time, state) {
     const pad = 18;
     const x = boardRect.x - pad;
     const y = boardRect.y - pad;
