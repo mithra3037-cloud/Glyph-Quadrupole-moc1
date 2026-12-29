@@ -353,54 +353,49 @@ window.GlyphEnvironment = (function () {
     drawBrazier(ctx, x + 10, y - 6, time, 0.3);
     drawBrazier(ctx, x + w - 10, y - 6, time, 2.1);
 
-    // Determine active/inactive state of each obelisk from puzzle bond progress
-    const progress = state && state.totalEdges > 0 ? state.bondCount / state.totalEdges : 0;
-    const activeFlags = [
-      progress >= 0.25, // NW Solar
-      progress >= 0.50, // NE Aether
-      progress >= 0.75, // SW Terra
-      progress >= 1.00  // SE Pyre
-    ];
-
-    // Four distinct detailed sandstone obelisk poles arranged around the central board
+    // Store obelisk hit zones so mouse clicking can toggle/flip individual poles
     const obH = Math.max(58, Math.min(92, boardRect.tileSize * 0.78));
     const obW = Math.max(18, obH * 0.28);
-    drawObeliskPole(ctx, x - obW * 1.05, y + obH * 0.62, obW, obH, {
-      name: "SOL",
-      activeColor: "#ffb84d",
-      inactiveColor: "#6a4c36",
-      symbol: "sun",
-      active: activeFlags[0],
-      time,
-      phase: 0.0
-    });
-    drawObeliskPole(ctx, x + w + obW * 1.05, y + obH * 0.62, obW, obH, {
-      name: "AETH",
-      activeColor: "#38e8ff",
-      inactiveColor: "#4f5a60",
-      symbol: "wave",
-      active: activeFlags[1],
-      time,
-      phase: 1.6
-    });
-    drawObeliskPole(ctx, x - obW * 1.05, y + h - 4, obW, obH * 0.96, {
-      name: "TERR",
-      activeColor: "#4ef2a8",
-      inactiveColor: "#4c5c4f",
-      symbol: "chevron",
-      active: activeFlags[2],
-      time,
-      phase: 3.1
-    });
-    drawObeliskPole(ctx, x + w + obW * 1.05, y + h - 4, obW, obH * 0.96, {
-      name: "PYRE",
-      activeColor: "#ff7d47",
-      inactiveColor: "#664336",
-      symbol: "flame",
-      active: activeFlags[3],
-      time,
-      phase: 4.7
-    });
+    const progress = state && state.totalEdges > 0 ? state.bondCount / state.totalEdges : 0;
+    const controls = state && state.obeliskControls ? state.obeliskControls : null;
+    const defs = [
+      { id: 0, name: "SOL", x: x - obW * 1.05, baseY: y + obH * 0.62, h: obH, activeColor: "#ffb84d", inactiveColor: "#6a4c36", symbol: "sun", defaultActive: progress >= 0.25, phase: 0.0 },
+      { id: 1, name: "AETH", x: x + w + obW * 1.05, baseY: y + obH * 0.62, h: obH, activeColor: "#38e8ff", inactiveColor: "#4f5a60", symbol: "wave", defaultActive: progress >= 0.50, phase: 1.6 },
+      { id: 2, name: "TERR", x: x - obW * 1.05, baseY: y + h - 4, h: obH * 0.96, activeColor: "#4ef2a8", inactiveColor: "#4c5c4f", symbol: "chevron", defaultActive: progress >= 0.75, phase: 3.1 },
+      { id: 3, name: "PYRE", x: x + w + obW * 1.05, baseY: y + h - 4, h: obH * 0.96, activeColor: "#ff7d47", inactiveColor: "#664336", symbol: "flame", defaultActive: progress >= 1.00, phase: 4.7 }
+    ];
+
+    window.GlyphEnvironment._obeliskHitBoxes = defs.map((d) => ({
+      id: d.id,
+      name: d.name,
+      cx: d.x,
+      cy: d.baseY - d.h * 0.5,
+      left: d.x - obW * 1.1,
+      right: d.x + obW * 1.1,
+      top: d.baseY - d.h - obW,
+      bottom: d.baseY + 18
+    }));
+
+    for (const d of defs) {
+      const ctrl = controls ? controls[d.id] : null;
+      const active = ctrl ? ctrl.active : d.defaultActive;
+      const polarity = ctrl ? ctrl.polarity : (d.id % 2 === 0 ? 1 : -1);
+      const selected = ctrl ? ctrl.selected : false;
+      const pulseBoost = ctrl ? ctrl.pulse : 0;
+
+      drawObeliskPole(ctx, d.x, d.baseY, obW, d.h, {
+        name: d.name,
+        activeColor: d.activeColor,
+        inactiveColor: d.inactiveColor,
+        symbol: d.symbol,
+        active,
+        polarity,
+        selected,
+        pulseBoost,
+        time,
+        phase: d.phase
+      });
+    }
   }
 
   function drawEtchedSymbol(ctx, symbol, x, y, r, color, alpha) {
@@ -452,12 +447,30 @@ window.GlyphEnvironment = (function () {
   }
 
   function drawObeliskPole(ctx, x, baseY, w, h, cfg) {
-    const { activeColor, inactiveColor, symbol, active, time, phase, name } = cfg;
+    const { activeColor, inactiveColor, symbol, active, polarity = 1, selected = false, pulseBoost = 0, time, phase, name } = cfg;
     const color = active ? activeColor : inactiveColor;
-    const pulse = active ? (0.72 + Math.sin(time * 4.2 + phase) * 0.26) : 0.34;
-    const altPolarity = Math.sin(time * 2.1 + phase) >= 0 ? "+" : "−";
+    const pulse = active ? Math.min(1, 0.72 + Math.sin(time * 4.2 + phase) * 0.24 + pulseBoost * 0.35) : (0.34 + pulseBoost * 0.45);
+    const altPolarity = polarity > 0 ? "+" : "−";
 
     ctx.save();
+    // Selection highlight ring around currently focused obelisk
+    if (selected) {
+      ctx.strokeStyle = "#fff1d6";
+      ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.roundRect(x - w * 0.95, baseY - h - w * 1.05, w * 1.9, h + w * 1.05 + 18, 10);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // Immediate adjustment flash scale
+    if (pulseBoost > 0.01) {
+      const s = 1 + pulseBoost * 0.08;
+      ctx.translate(x, baseY - h * 0.5);
+      ctx.scale(s, s);
+      ctx.translate(-x, -(baseY - h * 0.5));
+    }
     // Cast shadow
     ctx.fillStyle = "rgba(32, 14, 6, 0.45)";
     ctx.beginPath();
@@ -658,6 +671,15 @@ window.GlyphEnvironment = (function () {
   }
 
   return {
+    _obeliskHitBoxes: [],
+    hitTestObelisk(x, y) {
+      for (const box of this._obeliskHitBoxes) {
+        if (x >= box.left && x <= box.right && y >= box.top && y <= box.bottom) {
+          return box;
+        }
+      }
+      return null;
+    },
     drawBackdrop(ctx, width, height, time) {
       drawSky(ctx, width, height, time);
       drawMountains(ctx, width, height);
