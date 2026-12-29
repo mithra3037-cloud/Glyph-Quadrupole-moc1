@@ -45,6 +45,7 @@
 
   let hovered = null;
   let started = false;
+  let levelMaxTime = 180;
   let timeRemaining = 180;
   let lives = 3;
   let isGameOver = false;
@@ -120,7 +121,7 @@
   function showWinOverlay() {
     const s = engine.getState();
     const stars = engine.getStars();
-    const timeUsed = formatTime(180 - timeRemaining);
+    const timeUsed = formatTime(levelMaxTime - timeRemaining);
     winStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
     winTitle.textContent = s.levelIndex === 0
       ? "Level 1 Complete!"
@@ -143,8 +144,14 @@
     winOverlay.classList.remove("visible");
     gameoverOverlay.classList.remove("visible");
     isGameOver = false;
-    timeRemaining = 180;
-    lives = 3;
+    if (index === 1) {
+      levelMaxTime = 120;
+      lives = 2;
+    } else {
+      levelMaxTime = 180;
+      lives = 3;
+    }
+    timeRemaining = levelMaxTime;
     unstableTiles.clear();
     engine.loadLevel(index);
     updateHUD();
