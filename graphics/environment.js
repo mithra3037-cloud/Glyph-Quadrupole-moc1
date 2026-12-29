@@ -571,6 +571,53 @@ window.GlyphEnvironment = (function () {
     const core1 = { x: x + size * 0.34, y: y + size * 0.5 };
     const core2 = { x: x + size * 0.66, y: y + size * 0.5 };
 
+    // Dynamic ion-influence field lines from each active obelisk pole
+    const controls = state && state.obeliskControls ? state.obeliskControls : null;
+    const boxes = window.GlyphEnvironment._obeliskHitBoxes || [];
+    let posCount = 0;
+    let negCount = 0;
+    const configParts = [];
+
+    for (let i = 0; i < boxes.length; i++) {
+      const box = boxes[i];
+      const ctrl = controls ? controls[i] : null;
+      const active = ctrl ? ctrl.active : (i < 4);
+      const polarity = ctrl ? ctrl.polarity : (i === 0 || i === 3 ? 1 : -1);
+      if (polarity > 0) posCount++;
+      else negCount++;
+      configParts.push(`${box.name} ${polarity > 0 ? "+" : "−"}`);
+
+      if (!active) continue;
+      const target = i % 2 === 0 ? core1 : core2;
+      const col = polarity > 0 ? "#ffb84d" : "#38e8ff";
+
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.38;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 9]);
+      // + pushes outward toward core, - pulls inward toward obelisk
+      ctx.lineDashOffset = polarity > 0 ? -time * 36 : time * 36;
+      ctx.beginPath();
+      ctx.moveTo(box.cx, box.cy);
+      ctx.lineTo(target.x, target.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    // Field configuration status readout beneath the central monolith court
+    if (configParts.length === 4) {
+      const balanced = posCount === 2 && negCount === 2;
+      const banner = `${configParts.join("  ·  ")}   |   ${balanced ? "BALANCED QUADRUPOLE (2+/2−)" : `UNBALANCED (${posCount}+/${negCount}−)`}`;
+      ctx.save();
+      ctx.font = "700 10px 'Segoe UI', system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = balanced ? "#7cffc2" : "#ffd175";
+      ctx.fillText(banner, x + size / 2, y + size + 30);
+      ctx.restore();
+    }
+
     // Winding S-curve energy pathway connecting Start -> Core 1 -> Core 2 -> Destination
     const pathPts = [
       nodeA,
