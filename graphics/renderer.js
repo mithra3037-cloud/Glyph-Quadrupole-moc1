@@ -165,6 +165,33 @@ window.GlyphRenderer = (function () {
             time,
             won: state.won
           });
+
+          // Draw cracking & warning animation for unstable sandstone tiles
+          const ut = state.unstableTiles && state.unstableTiles.get(`${r},${c}`);
+          if (ut && !ut.crumbled) {
+            const danger = 1 - ut.timer / ut.maxTimer;
+            const shake = Math.sin(time * 42) * danger * 3;
+            ctx.save();
+            ctx.translate(center.x + shake, center.y);
+            ctx.strokeStyle = danger > 0.55 ? `rgba(255, 77, 100, ${0.5 + danger * 0.45})` : `rgba(255, 198, 108, ${0.4 + danger * 0.4})`;
+            ctx.lineWidth = 2;
+            const cr = boardRect.tileSize * 0.34;
+            ctx.beginPath();
+            ctx.moveTo(-cr * 0.6, -cr * 0.5);
+            ctx.lineTo(0, -cr * 0.1);
+            ctx.lineTo(cr * 0.5, -cr * 0.6);
+            ctx.moveTo(0, -cr * 0.1);
+            ctx.lineTo(cr * 0.4, cr * 0.55);
+            ctx.moveTo(0, -cr * 0.1);
+            ctx.lineTo(-cr * 0.45, cr * 0.45);
+            ctx.stroke();
+            ctx.restore();
+          } else if (ut && ut.crumbled) {
+            ctx.save();
+            ctx.fillStyle = "rgba(22, 10, 5, 0.72)";
+            ctx.fillRect(center.x - boardRect.tileSize * 0.42, center.y - boardRect.tileSize * 0.42, boardRect.tileSize * 0.84, boardRect.tileSize * 0.84);
+            ctx.restore();
+          }
         }
       }
 

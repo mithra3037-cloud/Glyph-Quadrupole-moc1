@@ -50,6 +50,14 @@
     { name: "PYRE", active: false, polarity: 1, selected: false, pulse: 0, color: "#ff7d47" }
   ];
   let lastTime = performance.now();
+  // Unstable sandstone floor tiles: map "r,c" -> { timer, maxTimer: 2.0, crumbled }
+  const unstableTiles = new Map();
+
+  function markTileUnstable(row, col) {
+    const key = `${row},${col}`;
+    if (unstableTiles.has(key)) return;
+    unstableTiles.set(key, { row, col, timer: 2.0, maxTimer: 2.0, crumbled: false });
+  }
 
   function selectObelisk(index) {
     selectedObelisk = index;
@@ -118,6 +126,7 @@
     winOverlay.classList.remove("visible");
     elapsedSeconds = 0;
     lives = 3;
+    unstableTiles.clear();
     engine.loadLevel(index);
     updateHUD();
   }
@@ -188,6 +197,7 @@
     }
     const hit = renderer.hitTest(e.clientX, e.clientY);
     if (hit) {
+      markTileUnstable(hit.row, hit.col);
       handleRotate(hit.row, hit.col, 1);
     }
   });
@@ -299,7 +309,27 @@
     for (const ob of obeliskControls) {
       if (ob.pulse > 0) ob.pulse = Math.max(0, ob.pulse - dt * 3);
     }
-    const renderState = Object.assign({}, engine.getState(), { obeliskControls });
+    // Tick unstable sandstone floor tiles (crumble at exactly 2.0s)
+    if (started && !engine.getState().won) {
+      for (const [key, ut] of unstableTiles.entries()) {
+        if (ut.crumbled) continue;
+        ut.timer -= dt;
+        if (ut.timer <= 0) {
+          ut.timer = 0;
+          ut.crumbled = true;
+          lives = Math.max(0, lives - 1);
+          window.GlyphAudio.clash();
+          const pt = renderer.getTileCenter(ut.row, ut.col);
+          particles.burst(pt.x, pt.y, "#ff5277", 18, 140);
+          updateHUD();
+          if (lives <= 0) {
+            loadLevel(engine.getState().levelIndex);
+            break;
+          }
+        }
+      }
+    }
+    const renderState = Object.assign({}, engine.getState(), { obeliskControls, unstableTiles });
     renderer.render(renderState, hovered, now / 1000);
 
     requestAnimationFrame(loop);
