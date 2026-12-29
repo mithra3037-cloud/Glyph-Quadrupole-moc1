@@ -125,7 +125,9 @@
     winStars.textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
     winTitle.textContent = s.levelIndex === 0
       ? "Level 1 Complete!"
-      : (s.levelIndex + 1 < window.GlyphLevels.getPresetCount() ? "Equilibrium Reached" : "Chamber Harmonized");
+      : (s.levelIndex === 1
+          ? "Storm Ruin Mastered!"
+          : (s.levelIndex + 1 < window.GlyphLevels.getPresetCount() ? "Equilibrium Reached" : "Chamber Harmonized"));
     winSummary.textContent =
       `The ion arrived at the destination! Time: ${timeUsed} · Lives Left: ${lives} · Moves: ${s.moves} (Par: ${s.level.par}).`;
     btnNext.textContent = s.levelIndex === 0 ? "Continue" : "Next Level";
@@ -154,6 +156,10 @@
     timeRemaining = levelMaxTime;
     unstableTiles.clear();
     engine.loadLevel(index);
+    // Level 2 introduces an immediate pre-cracked unstable floor section
+    if (index === 1) {
+      markTileUnstable(0, 1);
+    }
     updateHUD();
   }
 
