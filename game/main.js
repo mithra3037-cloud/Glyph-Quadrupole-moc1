@@ -42,7 +42,39 @@
   let started = false;
   let elapsedSeconds = 0;
   let lives = 3;
+  let selectedObelisk = 0;
+  const obeliskControls = [
+    { name: "SOL", active: false, polarity: 1, selected: true, pulse: 0, color: "#ffb84d" },
+    { name: "AETH", active: false, polarity: -1, selected: false, pulse: 0, color: "#38e8ff" },
+    { name: "TERR", active: false, polarity: -1, selected: false, pulse: 0, color: "#4ef2a8" },
+    { name: "PYRE", active: false, polarity: 1, selected: false, pulse: 0, color: "#ff7d47" }
+  ];
   let lastTime = performance.now();
+
+  function selectObelisk(index) {
+    selectedObelisk = index;
+    obeliskControls.forEach((o, i) => { o.selected = i === index; });
+  }
+
+  function toggleObelisk(index) {
+    const ob = obeliskControls[index];
+    if (!ob) return;
+    selectObelisk(index);
+    if (!ob.active) {
+      ob.active = true;
+    } else {
+      ob.polarity = -ob.polarity;
+    }
+    ob.pulse = 1;
+    window.GlyphAudio.unlock();
+    window.GlyphAudio.bond();
+
+    const box = window.GlyphEnvironment._obeliskHitBoxes[index];
+    if (box) {
+      particles.burst(box.cx, box.cy, ob.polarity > 0 ? "#ffb84d" : "#38e8ff", 14, 110);
+    }
+    updateHUD();
+  }
 
   function formatTime(sec) {
     const total = Math.max(0, Math.floor(sec));
@@ -62,10 +94,10 @@
     ionBar.style.width = `${pct}%`;
     movesValue.textContent = `${s.moves}`;
 
-    obSol.className = `ob-dot sol${pct >= 25 ? " active" : ""}`;
-    obAeth.className = `ob-dot aeth${pct >= 50 ? " active" : ""}`;
-    obTerr.className = `ob-dot terr${pct >= 75 ? " active" : ""}`;
-    obPyre.className = `ob-dot pyre${pct >= 100 ? " active" : ""}`;
+    obSol.className = `ob-dot sol${obeliskControls[0].active || pct >= 25 ? " active" : ""}`;
+    obAeth.className = `ob-dot aeth${obeliskControls[1].active || pct >= 50 ? " active" : ""}`;
+    obTerr.className = `ob-dot terr${obeliskControls[2].active || pct >= 75 ? " active" : ""}`;
+    obPyre.className = `ob-dot pyre${obeliskControls[3].active || pct >= 100 ? " active" : ""}`;
 
     btnUndo.disabled = !s.canUndo || s.won;
     btnUndo.style.opacity = btnUndo.disabled ? "0.45" : "1";
@@ -146,6 +178,14 @@
 
   canvas.addEventListener("pointerdown", (e) => {
     if (e.button === 2) return; // handled by contextmenu
+    if (started && window.GlyphEnvironment) {
+      const rect = canvas.getBoundingClientRect();
+      const obHit = window.GlyphEnvironment.hitTestObelisk(e.clientX - rect.left, e.clientY - rect.top);
+      if (obHit) {
+        toggleObelisk(obHit.id);
+        return;
+      }
+    }
     const hit = renderer.hitTest(e.clientX, e.clientY);
     if (hit) {
       handleRotate(hit.row, hit.col, 1);
@@ -231,7 +271,12 @@
       return;
     }
     const key = e.key.toLowerCase();
-    if (key === "z") btnUndo.click();
+    if (e.key === "ArrowUp") { e.preventDefault(); selectObelisk(0); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); selectObelisk(1); }
+    else if (e.key === "ArrowLeft") { e.preventDefault(); selectObelisk(2); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); selectObelisk(3); }
+    else if (e.key === " " || e.key === "Enter") { e.preventDefault(); toggleObelisk(selectedObelisk); }
+    else if (key === "z") btnUndo.click();
     else if (key === "h") btnHint.click();
     else if (key === "r") btnReset.click();
     else if (key === "m") btnSound.click();
@@ -251,7 +296,11 @@
       elapsedSeconds += dt;
       timerValue.textContent = formatTime(elapsedSeconds);
     }
-    renderer.render(engine.getState(), hovered, now / 1000);
+    for (const ob of obeliskControls) {
+      if (ob.pulse > 0) ob.pulse = Math.max(0, ob.pulse - dt * 3);
+    }
+    const renderState = Object.assign({}, engine.getState(), { obeliskControls });
+    renderer.render(renderState, hovered, now / 1000);
 
     requestAnimationFrame(loop);
   }
