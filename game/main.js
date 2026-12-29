@@ -17,7 +17,9 @@
   const obPyre = document.getElementById("ob-pyre");
 
   const startOverlay = document.getElementById("start-overlay");
+  const introOverlay = document.getElementById("intro-overlay");
   const instructionsOverlay = document.getElementById("instructions-overlay");
+  const btnBeginLevel = document.getElementById("btn-begin-level");
   const winOverlay = document.getElementById("win-overlay");
   const gameoverOverlay = document.getElementById("gameover-overlay");
   const gameoverReason = document.getElementById("gameover-reason");
@@ -226,11 +228,18 @@
 
   // UI Buttons
   btnStart.addEventListener("click", () => {
-    started = true;
     window.GlyphAudio.unlock();
     window.GlyphAudio.bond();
     startOverlay.classList.remove("visible");
     instructionsOverlay.classList.remove("visible");
+    introOverlay.classList.add("visible");
+  });
+
+  btnBeginLevel.addEventListener("click", () => {
+    started = true;
+    window.GlyphAudio.unlock();
+    window.GlyphAudio.bond();
+    introOverlay.classList.remove("visible");
   });
 
   btnInstructions.addEventListener("click", () => {
