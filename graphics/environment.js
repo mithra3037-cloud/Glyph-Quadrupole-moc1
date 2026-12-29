@@ -732,6 +732,28 @@ window.GlyphEnvironment = (function () {
     ctx.beginPath();
     ctx.arc(ionPt.x, ionPt.y, ionR * 0.65, 0, Math.PI * 2);
     ctx.fill();
+
+    // Pathway detection: milestone progress nodes along Start -> Central -> Destination
+    const milestones = [
+      { label: "START", u: 0.0, pt: getPointAlongTube(0.0), col: "#ffb84d", reached: ionU >= 0.02 },
+      { label: "CORE", u: 0.5, pt: getPointAlongTube(0.5), col: "#7cffc2", reached: ionU >= 0.48 },
+      { label: "GOAL", u: 1.0, pt: getPointAlongTube(1.0), col: "#38e8ff", reached: ionU >= 0.94 }
+    ];
+    for (const m of milestones) {
+      const passing = Math.abs(ionU - m.u) < 0.08;
+      const r = passing ? 11 : (m.reached ? 9 : 7);
+      ctx.save();
+      ctx.fillStyle = m.reached ? m.col : "#3a2214";
+      ctx.strokeStyle = m.col;
+      ctx.lineWidth = m.reached ? 2.5 : 1.6;
+      ctx.shadowColor = m.col;
+      ctx.shadowBlur = passing ? 22 : (m.reached ? 12 : 0);
+      ctx.beginPath();
+      ctx.arc(m.pt.x, m.pt.y, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
     ctx.restore();
 
     // Two-node quadrupole core rings
